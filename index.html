@@ -184,12 +184,36 @@
   .bodygrid{display:grid;grid-template-columns:320px 1fr;gap:16px;align-items:start}
   form.bodyform{padding:20px}
   form.bodyform .field{margin-bottom:14px}
+  .nrow2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+  .nrow2 .field{margin-bottom:0}
+  .ntotals{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:6px}
+  .ntotals .nt{background:var(--panel-2);border:1px solid var(--line);border-radius:10px;padding:11px 6px;text-align:center}
+  .ntotals .nt b{font-family:var(--display);font-weight:700;font-size:26px;display:block;line-height:1;font-variant-numeric:tabular-nums}
+  .ntotals .nt span{font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--ash-dim);margin-top:5px;display:block}
+  .ntotals .nt.cal b{color:var(--yellow)}
 
   /* ---------- data / backup ---------- */
   .data-actions{display:flex;gap:10px;flex-wrap:wrap;padding:20px}
   .callout{padding:18px 20px;color:var(--ash);font-size:13.5px;line-height:1.6}
   .callout b{color:var(--chalk)}
   .callout .step{color:var(--blue);font-weight:700;margin-right:4px}
+
+  /* ---------- log jump buttons ---------- */
+  .jump{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:20px 0 2px;position:sticky;top:60px;z-index:20}
+  .jump button{
+    background:var(--panel);border:1px solid var(--line);color:var(--chalk);border-radius:11px;padding:11px 8px;
+    font-family:var(--display);font-weight:700;text-transform:uppercase;letter-spacing:.05em;font-size:15px;
+    display:flex;align-items:center;justify-content:center;gap:7px;transition:.15s;cursor:pointer
+  }
+  .jump button:hover{border-color:var(--blue);color:var(--blue)}
+  .jump button svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+  #log h2.sec{scroll-margin-top:118px}
+  @media (max-width:640px){
+    .jump{top:52px}
+    .jump button{font-size:13px;padding:10px 4px;gap:5px}
+    .jump button svg{width:15px;height:15px}
+    #log h2.sec{scroll-margin-top:108px}
+  }
 
   /* ---------- log form modes ---------- */
   .field .opt{color:var(--ash-dim);font-weight:500;letter-spacing:0;text-transform:none}
@@ -241,15 +265,15 @@
     display:none;position:fixed;left:0;right:0;bottom:0;z-index:40;
     background:linear-gradient(rgba(21,23,28,.6),var(--ink) 40%);
     border-top:1px solid var(--line-soft);
-    padding:8px 8px calc(8px + env(safe-area-inset-bottom));
-    grid-template-columns:repeat(5,1fr);gap:4px
+    padding:7px 3px calc(7px + env(safe-area-inset-bottom));
+    grid-template-columns:repeat(7,1fr);gap:1px
   }
   nav.bottom button{
     border:0;background:transparent;color:var(--ash-dim);
-    display:flex;flex-direction:column;align-items:center;gap:4px;padding:7px 2px;border-radius:10px;
-    font-size:10.5px;font-weight:600;letter-spacing:.04em;text-transform:uppercase
+    display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 1px;border-radius:9px;
+    font-size:9px;font-weight:600;letter-spacing:0;text-transform:none;white-space:nowrap
   }
-  nav.bottom button svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.9}
+  nav.bottom button svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.9}
   nav.bottom button.on{color:var(--blue)}
 
   /* ---------- toast ---------- */
@@ -300,9 +324,9 @@
       <button data-view="dash" class="on">Dashboard</button>
       <button data-view="plan">Plan</button>
       <button data-view="log">Log</button>
-      <button data-view="history">History</button>
-      <button data-view="progress">Progress</button>
       <button data-view="body">Body</button>
+      <button data-view="progress">Progress</button>
+      <button data-view="history">History</button>
       <button data-view="data">Data</button>
     </div>
 
@@ -357,7 +381,12 @@
 
   <!-- ================= LOG ================= -->
   <section class="view" id="log">
-    <h2 class="sec"><span id="logTitle">Log a set</span> <span class="editing-flag" id="editFlag">· editing</span></h2>
+    <div class="jump">
+      <button data-target="sec-workout"><svg viewBox="0 0 24 24"><path d="M6 8v8M18 8v8M4 10v4M20 10v4M6 12h12"/></svg>Workout</button>
+      <button data-target="sec-weight"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 12l3-4"/></svg>Weight</button>
+      <button data-target="sec-food"><svg viewBox="0 0 24 24"><path d="M5 3v8a3 3 0 006 0V3M8 3v18M17 3c-1.5 0-2.5 2-2.5 5s1 4 2.5 4v9"/></svg>Food</button>
+    </div>
+    <h2 class="sec" id="sec-workout"><span id="logTitle">Log a set</span> <span class="editing-flag" id="editFlag">· editing</span></h2>
     <form class="log panel" id="logForm" data-kind="weight" autocomplete="off">
       <div class="field">
         <label for="fExercise">Exercise</label>
@@ -400,6 +429,40 @@
         <span class="hint">Saved automatically.</span>
       </div>
     </form>
+
+    <h2 class="sec" id="sec-weight">Log body weight</h2>
+    <form class="panel bodyform" id="bodyForm">
+      <div class="nrow2">
+        <div class="field">
+          <label for="bDate">Date</label>
+          <input id="bDate" type="date" required>
+        </div>
+        <div class="field">
+          <label for="bWeight">Weight (<span class="wUnit">lbs</span>)</label>
+          <input id="bWeight" type="number" inputmode="decimal" min="0" step="0.1" placeholder="180" required>
+        </div>
+      </div>
+      <button type="submit" class="btn primary" id="bodySave" style="width:100%">Log weight</button>
+      <button type="button" class="btn ghost" id="bodyCancel" style="width:100%;margin-top:10px;display:none">Cancel edit</button>
+    </form>
+
+    <h2 class="sec" id="sec-food">Log nutrition</h2>
+    <form class="panel bodyform" id="nutriForm">
+      <div class="nrow2">
+        <div class="field"><label for="nDate">Date</label><input id="nDate" type="date" required></div>
+        <div class="field"><label for="nLabel">Meal <span class="opt">— optional</span></label><input id="nLabel" placeholder="Breakfast, lunch…"></div>
+      </div>
+      <div class="nrow2">
+        <div class="field"><label for="nCal">Calories</label><input id="nCal" type="number" inputmode="numeric" min="0" step="1" placeholder="500"></div>
+        <div class="field"><label for="nPro">Protein (g)</label><input id="nPro" type="number" inputmode="numeric" min="0" step="1" placeholder="30"></div>
+      </div>
+      <div class="nrow2">
+        <div class="field"><label for="nCarb">Carbs (g)</label><input id="nCarb" type="number" inputmode="numeric" min="0" step="1" placeholder="60"></div>
+        <div class="field"><label for="nFat">Fat (g)</label><input id="nFat" type="number" inputmode="numeric" min="0" step="1" placeholder="15"></div>
+      </div>
+      <button type="submit" class="btn primary" id="nutriSave" style="width:100%">Log food</button>
+      <button type="button" class="btn ghost" id="nutriCancel" style="width:100%;margin-top:10px;display:none">Cancel edit</button>
+    </form>
   </section>
 
   <!-- ================= HISTORY ================= -->
@@ -427,27 +490,28 @@
   <!-- ================= BODY ================= -->
   <section class="view" id="body">
     <h2 class="sec">Body weight</h2>
-    <div class="bodygrid">
-      <form class="panel bodyform" id="bodyForm">
-        <div class="field">
-          <label for="bDate">Date</label>
-          <input id="bDate" type="date" required>
-        </div>
-        <div class="field">
-          <label for="bWeight">Weight (<span class="wUnit">lbs</span>)</label>
-          <input id="bWeight" type="number" inputmode="decimal" min="0" step="0.1" placeholder="180" required>
-        </div>
-        <button type="submit" class="btn primary" style="width:100%">Log weight</button>
-      </form>
-      <div class="panel chart-card" style="margin-top:0">
-        <div class="chart-head">
-          <div class="chart-title">Trend</div>
-          <div class="chart-legend" id="bodyLegend"></div>
-        </div>
-        <svg class="chart-svg" id="bodyChart" viewBox="0 0 720 300" preserveAspectRatio="none"></svg>
+    <div class="panel chart-card">
+      <div class="chart-head">
+        <div class="chart-title">Weight trend</div>
+        <div class="chart-legend" id="bodyLegend"></div>
       </div>
+      <svg class="chart-svg" id="bodyChart" viewBox="0 0 720 300" preserveAspectRatio="none"></svg>
     </div>
     <div class="panel" style="margin-top:16px"><div class="rows" id="bodyRows"></div></div>
+
+    <h2 class="sec">Nutrition</h2>
+    <div class="panel chart-card">
+      <div class="chart-head">
+        <div class="chart-title">Today</div>
+        <div class="chart-legend" id="nutriToday"></div>
+      </div>
+      <div class="ntotals" id="nutriTotals"></div>
+      <div class="chart-head" style="margin-top:18px"><div class="chart-title" style="font-size:16px">Calories · daily</div></div>
+      <svg class="chart-svg" id="nutriChart" viewBox="0 0 720 220" preserveAspectRatio="none"></svg>
+    </div>
+    <div class="panel" style="margin-top:16px"><div class="rows" id="nutriRows"></div></div>
+
+    <div class="panel callout" style="margin-top:16px">Log weight and food over in the <b>Log</b> tab — your trends update here.</div>
   </section>
 
   <!-- ================= DATA ================= -->
@@ -486,10 +550,14 @@
     <svg viewBox="0 0 24 24"><path d="M9 5h11M9 12h11M9 19h11M4 5h.01M4 12h.01M4 19h.01"/></svg>Plan</button>
   <button data-view="log">
     <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Log</button>
-  <button data-view="history">
-    <svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>History</button>
+  <button data-view="body">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="6" r="3"/><path d="M6 21v-2a6 6 0 0112 0v2"/></svg>Body</button>
   <button data-view="progress">
     <svg viewBox="0 0 24 24"><path d="M4 19V5M4 15l5-5 4 4 7-8"/></svg>Progress</button>
+  <button data-view="history">
+    <svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>History</button>
+  <button data-view="data">
+    <svg viewBox="0 0 24 24"><path d="M4 7c0-1.7 3.6-3 8-3s8 1.3 8 3-3.6 3-8 3-8-1.3-8-3z"/><path d="M4 7v10c0 1.7 3.6 3 8 3s8-1.3 8-3V7"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg>Data</button>
 </nav>
 
 <div id="toast"></div>
@@ -553,7 +621,7 @@
   // your devices — web + phone app). Falls back to this-device localStorage when
   // the file is opened directly in a browser.
   const HAS_CLOUD = typeof window !== "undefined" && !!window.storage;
-  function norm(p){ return {entries:(p&&p.entries)||[], body:(p&&p.body)||[], settings:Object.assign({unit:"lbs"},(p&&p.settings)||{})}; }
+  function norm(p){ return {entries:(p&&p.entries)||[], body:(p&&p.body)||[], nutrition:(p&&p.nutrition)||[], settings:Object.assign({unit:"lbs"},(p&&p.settings)||{})}; }
   function loadLocalSync(){
     try{ const raw = localStorage.getItem(KEY); if(raw) return norm(JSON.parse(raw)); }catch(e){}
     return norm(null);
@@ -612,10 +680,16 @@
     $$("nav.bottom button").forEach(b=>b.classList.toggle("on", b.dataset.view===view));
     window.scrollTo({top:0,behavior:"instant"in window?"instant":"auto"});
     if(view==="progress") renderProgress();
-    if(view==="body") renderBody();
+    if(view==="body"){ renderBody(); renderNutrition(); }
     if(view==="plan") renderPlan();
   }
   $$("[data-view]").forEach(b=>b.addEventListener("click",()=>go(b.dataset.view)));
+
+  // ---------- log jump buttons ----------
+  $$(".jump button").forEach(b=>b.addEventListener("click",()=>{
+    const el=document.getElementById(b.dataset.target);
+    if(el) el.scrollIntoView({behavior:"smooth",block:"start"});
+  }));
 
   // ---------- unit toggle ----------
   $$(".unit-toggle button").forEach(b=>b.addEventListener("click",()=>{
@@ -888,17 +962,37 @@
   }
 
   // ================= BODY =================
+  let editingBodyId=null;
+  function resetBodyForm(){
+    editingBodyId=null;
+    $("#bWeight").value=""; $("#bDate").value=today();
+    $("#bodySave").textContent="Log weight";
+    $("#bodyCancel").style.display="none";
+  }
+  function editBody(id){
+    const b=state.body.find(x=>x.id===id); if(!b) return;
+    editingBodyId=id;
+    $("#bDate").value=b.date;
+    $("#bWeight").value=round(toDisplay(b.weight,b.unit),1);
+    $("#bodySave").textContent="Update weight";
+    $("#bodyCancel").style.display="block";
+    go("log");
+    $("#bWeight").focus();
+    toast("Editing weigh-in — change it and save.");
+  }
+  $("#bodyCancel").addEventListener("click",()=>{ resetBodyForm(); toast("Edit cancelled."); });
   $("#bodyForm").addEventListener("submit",e=>{
     e.preventDefault();
-    const rec={id:uid(), date:$("#bDate").value||today(), weight:Math.max(0,parseFloat($("#bWeight").value)||0), unit:unit()};
+    const rec={id: editingBodyId||uid(), date:$("#bDate").value||today(), weight:Math.max(0,parseFloat($("#bWeight").value)||0), unit:unit()};
     if(!rec.weight){ toast("Enter a weight."); return; }
-    // one per day: replace
-    state.body=state.body.filter(b=>b.date!==rec.date);
+    // keep one entry per day (also drops the original if its date changed)
+    state.body=state.body.filter(b=>b.id!==editingBodyId && b.date!==rec.date);
     state.body.push(rec); save();
-    $("#bWeight").value=""; renderBody(); toast("Weight logged.");
+    const wasEdit=!!editingBodyId; resetBodyForm(); renderBody();
+    toast(wasEdit?"Weigh-in updated.":"Weight logged.");
   });
   function renderBody(){
-    $("#bDate").value=$("#bDate").value||today();
+    if(!$("#bDate").value) $("#bDate").value=today();
     const series=[...state.body].sort((a,b)=>a.date.localeCompare(b.date))
       .map(b=>({x:b.date,y:toDisplay(b.weight,b.unit)}));
     if(series.length>=2){
@@ -908,15 +1002,101 @@
     lineChart($("#bodyChart"), series, unit(), "#2BBE6A");
     // list
     const rows=[...state.body].sort((a,b)=>b.date.localeCompare(a.date));
-    if(!rows.length){ $("#bodyRows").innerHTML=`<div class="empty"><div class="big">No weigh-ins yet</div>Log your first above.</div>`; return; }
+    if(!rows.length){ $("#bodyRows").innerHTML=`<div class="empty"><div class="big">No weigh-ins yet</div>Log your first in the Log tab.</div>`; return; }
     $("#bodyRows").innerHTML=rows.map(b=>`<div class="row" style="grid-template-columns:1fr auto">
       <div><div class="ex">${prettyDate(b.date)}</div></div>
       <div style="display:flex;align-items:center;gap:12px">
         <div class="load">${fmt(toDisplay(b.weight,b.unit))}<u>${unit()}</u></div>
-        <button class="iconbtn danger" data-delb="${b.id}">Del</button>
+        <div class="rowbtns">
+          <button class="iconbtn" data-editb="${b.id}">Edit</button>
+          <button class="iconbtn danger" data-delb="${b.id}">Del</button>
+        </div>
       </div></div>`).join("");
+    $("#bodyRows").querySelectorAll("[data-editb]").forEach(btn=>btn.addEventListener("click",()=>editBody(btn.dataset.editb)));
     $("#bodyRows").querySelectorAll("[data-delb]").forEach(btn=>btn.addEventListener("click",()=>{
-      state.body=state.body.filter(x=>x.id!==btn.dataset.delb); save(); renderBody();
+      if(!confirm("Delete this weigh-in?")) return;
+      state.body=state.body.filter(x=>x.id!==btn.dataset.delb);
+      if(editingBodyId===btn.dataset.delb) resetBodyForm();
+      save(); renderBody();
+    }));
+  }
+
+  // ================= NUTRITION =================
+  let editingNutriId=null;
+  function resetNutriForm(){
+    editingNutriId=null;
+    ["#nCal","#nPro","#nCarb","#nFat","#nLabel"].forEach(s=>$(s).value="");
+    $("#nDate").value=today();
+    $("#nutriSave").textContent="Log food";
+    $("#nutriCancel").style.display="none";
+  }
+  function editNutri(id){
+    const n=state.nutrition.find(x=>x.id===id); if(!n) return;
+    editingNutriId=id;
+    $("#nDate").value=n.date; $("#nLabel").value=n.label||"";
+    $("#nCal").value=n.cal||""; $("#nPro").value=n.pro||""; $("#nCarb").value=n.carb||""; $("#nFat").value=n.fat||"";
+    $("#nutriSave").textContent="Update food";
+    $("#nutriCancel").style.display="block";
+    go("log");
+    $("#nCal").focus();
+    toast("Editing entry — change it and save.");
+  }
+  $("#nutriCancel").addEventListener("click",()=>{ resetNutriForm(); toast("Edit cancelled."); });
+  $("#nutriForm").addEventListener("submit",e=>{
+    e.preventDefault();
+    const cal=Math.max(0,parseInt($("#nCal").value,10)||0);
+    const pro=Math.max(0,parseInt($("#nPro").value,10)||0);
+    const carb=Math.max(0,parseInt($("#nCarb").value,10)||0);
+    const fat=Math.max(0,parseInt($("#nFat").value,10)||0);
+    if(!cal && !pro && !carb && !fat){ toast("Enter at least one value."); return; }
+    const rec={id: editingNutriId||uid(), date:$("#nDate").value||today(), label:$("#nLabel").value.trim(), cal, pro, carb, fat};
+    if(editingNutriId){
+      const i=state.nutrition.findIndex(x=>x.id===editingNutriId);
+      if(i>-1) state.nutrition[i]=rec;
+    }else state.nutrition.push(rec);
+    save();
+    const wasEdit=!!editingNutriId; resetNutriForm(); renderNutrition();
+    toast(wasEdit?"Entry updated.":"Food logged.");
+  });
+  function macroSum(items){ return items.reduce((s,n)=>({cal:s.cal+n.cal,pro:s.pro+n.pro,carb:s.carb+n.carb,fat:s.fat+n.fat}),{cal:0,pro:0,carb:0,fat:0}); }
+  function renderNutrition(){
+    if(!$("#nDate").value) $("#nDate").value=today();
+    const tk=today();
+    const todayItems=state.nutrition.filter(n=>n.date===tk);
+    const s=macroSum(todayItems);
+    $("#nutriToday").textContent = todayItems.length ? `${todayItems.length} item${todayItems.length>1?"s":""} logged` : "Nothing logged yet";
+    $("#nutriTotals").innerHTML=`
+      <div class="nt cal"><b>${s.cal}</b><span>kcal</span></div>
+      <div class="nt"><b>${s.pro}</b><span>Protein g</span></div>
+      <div class="nt"><b>${s.carb}</b><span>Carbs g</span></div>
+      <div class="nt"><b>${s.fat}</b><span>Fat g</span></div>`;
+    // daily calorie trend
+    const byDay={}; state.nutrition.forEach(n=>{ byDay[n.date]=(byDay[n.date]||0)+n.cal; });
+    const series=Object.keys(byDay).sort((a,b)=>a.localeCompare(b)).map(d=>({x:d,y:byDay[d]}));
+    lineChart($("#nutriChart"), series, "kcal", "#F2B01E");
+    // history grouped by day
+    const days=Object.keys(byDay).sort((a,b)=>b.localeCompare(a));
+    if(!days.length){ $("#nutriRows").innerHTML=`<div class="empty"><div class="big">No food logged yet</div>Add a meal in the Log tab to start tracking.</div>`; return; }
+    $("#nutriRows").innerHTML=days.map(d=>{
+      const items=state.nutrition.filter(n=>n.date===d);
+      const t=macroSum(items);
+      return `<div class="day-head"><span class="d">${prettyDate(d)}</span>
+        <span class="m">${t.cal} kcal · P${t.pro} · C${t.carb} · F${t.fat}</span></div>
+        ${items.map(n=>`<div class="row" style="grid-template-columns:1fr auto">
+          <div><div class="ex">${n.label?escapeHTML(n.label):"Meal"}</div>
+          <div class="sub">${n.cal} kcal · P${n.pro} · C${n.carb} · F${n.fat}</div></div>
+          <div class="rowbtns">
+            <button class="iconbtn" data-editn="${n.id}">Edit</button>
+            <button class="iconbtn danger" data-deln="${n.id}">Del</button>
+          </div>
+        </div>`).join("")}`;
+    }).join("");
+    $("#nutriRows").querySelectorAll("[data-editn]").forEach(btn=>btn.addEventListener("click",()=>editNutri(btn.dataset.editn)));
+    $("#nutriRows").querySelectorAll("[data-deln]").forEach(btn=>btn.addEventListener("click",()=>{
+      if(!confirm("Delete this entry?")) return;
+      state.nutrition=state.nutrition.filter(x=>x.id!==btn.dataset.deln);
+      if(editingNutriId===btn.dataset.deln) resetNutriForm();
+      save(); renderNutrition();
     }));
   }
 
@@ -994,8 +1174,10 @@
         // merge by id
         const eById={}; [...state.entries, ...p.entries].forEach(x=>{ if(x&&x.id) eById[x.id]=x; });
         const bById={}; [...state.body, ...(p.body||[])].forEach(x=>{ if(x&&x.id) bById[x.id]=x; });
+        const nById={}; [...state.nutrition, ...(p.nutrition||[])].forEach(x=>{ if(x&&x.id) nById[x.id]=x; });
         state.entries=Object.values(eById);
         state.body=Object.values(bById);
+        state.nutrition=Object.values(nById);
         if(p.settings&&p.settings.unit) state.settings.unit=p.settings.unit;
         save(); syncUnitUI(); renderAll(); toast("Backup imported and merged.");
       }catch(err){ toast("That file didn't look like an Iron Log backup."); }
@@ -1004,8 +1186,8 @@
     r.readAsText(file);
   });
   $("#wipeBtn").addEventListener("click",()=>{
-    if(!confirm("Erase ALL workouts and body data on this device? Export a backup first if you want to keep it.")) return;
-    state={entries:[],body:[],settings:{unit:unit()}}; save(); renderAll(); toast("All data erased.");
+    if(!confirm("Erase ALL workouts, body and nutrition data on this device? Export a backup first if you want to keep it.")) return;
+    state={entries:[],body:[],nutrition:[],settings:{unit:unit()}}; save(); renderAll(); toast("All data erased.");
   });
   function download(blob,name){
     const url=URL.createObjectURL(blob); const a=document.createElement("a");
@@ -1100,20 +1282,21 @@
     $("#exList").innerHTML=allExercises().map(x=>`<option value="${escapeHTML(x)}">`).join("");
     renderDash(); renderHistory();
     if($("#progress").classList.contains("on")) renderProgress();
-    if($("#body").classList.contains("on")) renderBody();
+    if($("#body").classList.contains("on")){ renderBody(); renderNutrition(); }
   }
 
   // ---------- init ----------
   (async function boot(){
     $("#fDate").value=today();
     $("#bDate").value=today();
+    $("#nDate").value=today();
     // pull account-synced data if we're running inside Claude
     if(HAS_CLOUD){
       const c = await cloudLoad();
       if(c){
         // if this device had newer local-only edits, keep whichever has more data
-        const localCount = state.entries.length + state.body.length;
-        const cloudCount = c.entries.length + c.body.length;
+        const localCount = state.entries.length + state.body.length + state.nutrition.length;
+        const cloudCount = c.entries.length + c.body.length + c.nutrition.length;
         state = (cloudCount >= localCount) ? c : state;
         try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){}
       }
