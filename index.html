@@ -3,6 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
 <title>Iron Log — Training Tracker</title>
 
 <!-- PWA / add-to-home-screen -->
@@ -620,6 +623,14 @@
       </div>
     </div>
 
+    <h2 class="sec">Version</h2>
+    <div class="panel">
+      <div class="callout">
+        Running <b id="verStamp">—</b>. If this doesn't match the version you just uploaded,
+        your phone is showing a cached copy — pull down on this screen to force a refresh.
+      </div>
+    </div>
+
     <h2 class="sec">Put it on your phone</h2>
     <div class="panel">
       <div class="callout">
@@ -653,6 +664,7 @@
 <script>
 "use strict";
 (function(){
+  const APP_VERSION = "v2.2 · per-set logging";
   const KEY = "ironlog.v1";
   const KG_PER_LB = 0.45359237;
   const PLATE_COLOR = {"45":"#2F6BFF","35":"#F2B01E","25":"#2BBE6A","10":"#E23A3A","5":"#EEF1F5","2.5":"#8B5CF6",
@@ -1696,6 +1708,7 @@
     syncUnitUI();
     renderAll();
     refreshSetNo();
+    const vs=document.getElementById("verStamp"); if(vs) vs.textContent=APP_VERSION;
     const badge = document.getElementById("syncBadge");
     if(badge){
       badge.textContent = HAS_CLOUD ? "● Synced" : "● On this device";
