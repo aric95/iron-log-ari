@@ -147,6 +147,9 @@
   .iconbtn{border:1px solid var(--line);background:var(--panel-2);color:var(--ash);border-radius:8px;padding:5px 8px;font-size:12px;font-weight:600;transition:.15s}
   .iconbtn:hover{color:var(--chalk);border-color:var(--ash-dim)}
   .iconbtn.danger:hover{color:#fff;background:var(--red);border-color:var(--red)}
+  .iconbtn.armed{color:#fff;background:var(--red);border-color:var(--red)}
+  .btn.armed{background:var(--red);color:#fff;border-color:var(--red)}
+  .setline .rowbtns{opacity:1}
 
   /* ---------- form ---------- */
   form.log{padding:20px;display:grid;grid-template-columns:1fr 1fr;gap:14px 16px;margin-top:20px}
@@ -219,7 +222,11 @@
   .field .opt{color:var(--ash-dim);font-weight:500;letter-spacing:0;text-transform:none}
   #minutesField{display:none}
   form.log[data-kind="hold"] #weightField{display:none}
-  form.log[data-kind="cardio"] #setsField,
+  .setno{background:var(--panel-2);border:1px solid var(--line);border-radius:var(--radius-sm);
+    padding:9px 12px;font-family:var(--display);font-weight:700;font-size:26px;line-height:1.05;color:var(--blue)}
+  .setno span{display:block;font-family:var(--body);font-weight:500;font-size:11px;color:var(--ash-dim);letter-spacing:0;margin-top:1px}
+  .setno.editing{color:var(--yellow);border-color:#5a4a1c}
+  form.log[data-kind="cardio"] #setNoField,
   form.log[data-kind="cardio"] #repsField,
   form.log[data-kind="cardio"] #weightField{display:none}
   form.log[data-kind="cardio"] #minutesField{display:flex}
@@ -255,6 +262,56 @@
     .plan-row{grid-template-columns:12px 1fr auto;grid-template-rows:auto auto;gap:6px 12px}
     .plan-row .scheme{grid-column:2}
     .plan-row button{grid-column:3;grid-row:1 / span 2}
+  }
+
+  /* ---------- set-level lists ---------- */
+  .exgroup{border-top:1px solid var(--line-soft)}
+  .exhead{display:flex;align-items:baseline;gap:10px;padding:12px 16px 6px;flex-wrap:wrap}
+  .exhead .dot{align-self:center}
+  .exhead .nm{font-weight:600}
+  .exhead .meta{color:var(--ash-dim);font-size:12px;margin-left:auto;font-variant-numeric:tabular-nums}
+  .setline{display:grid;grid-template-columns:26px 1fr auto;gap:10px;align-items:center;padding:7px 16px 7px 34px}
+  .setline .sn{font-family:var(--display);font-weight:700;font-size:14px;color:var(--ash-dim);
+    background:var(--panel-2);border-radius:6px;text-align:center;padding:2px 0}
+  .setline .sv{font-size:14px;font-variant-numeric:tabular-nums}
+  .setline .sv b{font-weight:600}
+  .setline .snote{display:block;color:var(--ash-dim);font-size:12px;margin-top:1px}
+  .setline .rowbtns{display:flex;gap:6px;opacity:.75}
+  .setline:hover .rowbtns{opacity:1}
+  .setline.best .sn{background:rgba(242,176,30,.16);color:var(--yellow)}
+
+  /* ---------- progress analytics ---------- */
+  .rangebar{display:flex;gap:6px;margin-top:20px;background:var(--panel);border:1px solid var(--line);
+    border-radius:11px;padding:4px;width:fit-content}
+  .rangebar button{border:0;background:transparent;color:var(--ash);font-family:var(--display);font-weight:600;
+    font-size:15px;letter-spacing:.05em;text-transform:uppercase;padding:7px 15px;border-radius:8px;transition:.15s}
+  .rangebar button.on{background:var(--panel-2);color:var(--chalk);box-shadow:inset 0 0 0 1px var(--line)}
+  .hbar{display:grid;grid-template-columns:1fr;gap:0}
+  .hbar .r{padding:11px 16px;border-top:1px solid var(--line-soft)}
+  .hbar .r:first-child{border-top:0}
+  .hbar .t{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:6px}
+  .hbar .t .n{font-weight:600;font-size:14px}
+  .hbar .t .v{color:var(--ash-dim);font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .hbar .track{height:7px;background:var(--panel-2);border-radius:4px;overflow:hidden}
+  .hbar .fill{height:100%;border-radius:4px}
+  .prgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:0}
+  .prgrid .p{padding:16px;border-left:1px solid var(--line-soft)}
+  .prgrid .p:first-child{border-left:0}
+  .prgrid .p b{font-family:var(--display);font-weight:700;font-size:29px;display:block;line-height:1;font-variant-numeric:tabular-nums}
+  .prgrid .p span{font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--ash-dim);margin-top:7px;display:block}
+  .prgrid .p em{font-style:normal;font-size:11.5px;color:var(--ash-dim);display:block;margin-top:3px}
+  .prgrid .p.gold b{color:var(--yellow)}
+  .ptable{width:100%;border-collapse:collapse;font-size:13.5px}
+  .ptable th{text-align:left;font-family:var(--display);font-weight:600;text-transform:uppercase;letter-spacing:.1em;
+    font-size:11px;color:var(--ash-dim);padding:12px 16px;border-bottom:1px solid var(--line)}
+  .ptable td{padding:11px 16px;border-top:1px solid var(--line-soft);font-variant-numeric:tabular-nums}
+  .ptable td.ex{font-weight:600;font-variant-numeric:normal}
+  .ptable tr:first-child td{border-top:0}
+  @media (max-width:640px){
+    .prgrid{grid-template-columns:1fr 1fr}
+    .prgrid .p:nth-child(3){border-left:0}
+    .prgrid .p:nth-child(n+3){border-top:1px solid var(--line-soft)}
+    .ptable th:nth-child(4),.ptable td:nth-child(4){display:none}
   }
 
   .empty{padding:34px 20px;text-align:center;color:var(--ash)}
@@ -357,7 +414,7 @@
     </div>
 
     <div class="stats">
-      <div class="panel stat accent"><div class="k" id="stTotal">0</div><div class="l">Total workouts</div></div>
+      <div class="panel stat accent"><div class="k" id="stTotal">0</div><div class="l">Sessions logged</div></div>
       <div class="panel stat accent-y"><div class="k flame" id="stStreak">0</div><div class="l">Day streak</div></div>
       <div class="panel stat"><div class="k" id="stWeekDays">0</div><div class="l">Sessions this week</div></div>
       <div class="panel stat"><div class="k" id="stVolume">0</div><div class="l" id="stVolLabel">Volume this week</div></div>
@@ -399,13 +456,13 @@
       </div>
 
       <div class="triple">
-        <div class="field" id="setsField">
-          <label for="fSets">Sets</label>
-          <input id="fSets" type="number" inputmode="numeric" min="1" step="1" value="3">
+        <div class="field" id="setNoField">
+          <label>Set</label>
+          <div class="setno" id="setNoBadge">1<span>first set today</span></div>
         </div>
         <div class="field" id="repsField">
           <label for="fReps" id="repsLabel">Reps</label>
-          <input id="fReps" type="number" inputmode="numeric" min="1" step="1" value="10">
+          <input id="fReps" type="number" inputmode="numeric" min="1" step="1" value="10" required>
         </div>
         <div class="field" id="weightField">
           <label for="fWeight">Weight (<span class="wUnit">lbs</span>) <span class="opt">— optional</span></label>
@@ -424,9 +481,10 @@
       </div>
 
       <div class="actions">
-        <button type="submit" class="btn primary" id="saveBtn">Add set</button>
+        <button type="submit" class="btn primary" id="saveBtn">Log set</button>
+        <button type="button" class="btn ghost" id="doneBtn">Done</button>
         <button type="button" class="btn ghost" id="cancelEdit" style="display:none">Cancel</button>
-        <span class="hint">Saved automatically.</span>
+        <span class="hint">Stays here so you can log the next set.</span>
       </div>
     </form>
 
@@ -474,17 +532,47 @@
   <!-- ================= PROGRESS ================= -->
   <section class="view" id="progress">
     <h2 class="sec">Progress</h2>
+    <div class="rangebar" id="rangeBar">
+      <button data-range="30" class="on">30 days</button>
+      <button data-range="90">90 days</button>
+      <button data-range="0">All time</button>
+    </div>
+    <div class="stats" id="progStats"></div>
+
+    <h2 class="sec">Training volume</h2>
+    <div class="panel chart-card">
+      <div class="chart-head">
+        <div class="chart-title">By week</div>
+        <div class="chart-legend" id="wkLegend"></div>
+      </div>
+      <svg class="chart-svg" id="wkChart" viewBox="0 0 720 260" preserveAspectRatio="none"></svg>
+    </div>
+
+    <h2 class="sec">Where the work goes</h2>
+    <div class="panel" id="exBars"></div>
+
+    <h2 class="sec">By exercise</h2>
     <div class="picker">
       <label class="eyebrow" for="progEx">Exercise</label>
       <select id="progEx"></select>
     </div>
+    <div class="panel" id="prPanel"></div>
     <div class="panel chart-card">
       <div class="chart-head">
-        <div class="chart-title" id="progTitle">Estimated 1-rep max</div>
+        <div class="chart-title">Estimated 1RM</div>
         <div class="chart-legend" id="progLegend"></div>
       </div>
       <svg class="chart-svg" id="progChart" viewBox="0 0 720 300" preserveAspectRatio="none"></svg>
     </div>
+    <div class="panel chart-card">
+      <div class="chart-head">
+        <div class="chart-title">Volume per session</div>
+        <div class="chart-legend" id="volLegend"></div>
+      </div>
+      <svg class="chart-svg" id="volChart" viewBox="0 0 720 260" preserveAspectRatio="none"></svg>
+    </div>
+    <h2 class="sec">Session log</h2>
+    <div class="panel" id="sessionTable"></div>
   </section>
 
   <!-- ================= BODY ================= -->
@@ -621,7 +709,26 @@
   // your devices — web + phone app). Falls back to this-device localStorage when
   // the file is opened directly in a browser.
   const HAS_CLOUD = typeof window !== "undefined" && !!window.storage;
-  function norm(p){ return {entries:(p&&p.entries)||[], body:(p&&p.body)||[], nutrition:(p&&p.nutrition)||[], settings:Object.assign({unit:"lbs"},(p&&p.settings)||{})}; }
+  function norm(p){
+    const s={entries:(p&&p.entries)||[], body:(p&&p.body)||[], nutrition:(p&&p.nutrition)||[],
+             settings:Object.assign({unit:"lbs",schema:1},(p&&p.settings)||{})};
+    return migrate(s);
+  }
+  // v2 stores ONE SET PER ENTRY. Older saves packed sets+reps together, so expand them
+  // once — a 3x10 becomes three separate 10-rep sets. Runs a single time per device.
+  function migrate(s){
+    if((s.settings.schema||1) >= 2){ s.entries.forEach(e=>{ if(e.sets==null) e.sets=1; }); return s; }
+    const out=[];
+    s.entries.forEach(e=>{
+      const kind=e.kind||"weight";
+      const n = kind==="cardio" ? 1 : Math.max(1, parseInt(e.sets,10)||1);
+      if(n<=1){ out.push(Object.assign({},e,{sets:1})); return; }
+      for(let i=0;i<n;i++) out.push(Object.assign({},e,{sets:1, id:e.id+"-s"+(i+1)}));
+    });
+    s.entries=out;
+    s.settings.schema=2;
+    return s;
+  }
   function loadLocalSync(){
     try{ const raw = localStorage.getItem(KEY); if(raw) return norm(JSON.parse(raw)); }catch(e){}
     return norm(null);
@@ -706,56 +813,92 @@
   function toast(msg){ const t=$("#toast"); t.textContent=msg; t.classList.add("show"); clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove("show"),2400); }
 
   // ================= LOG FORM =================
+  // One entry = one set. The set number is derived from what's already logged
+  // for that exercise on that date, so it can never drift out of sync.
   let editingId=null, logKind="weight";
   const form=$("#logForm");
   const KIND_TITLE={weight:"Log a set", hold:"Log a hold", cardio:"Log cardio"};
+
+  function setsFor(ex,date){
+    if(!ex) return [];
+    const k=ex.trim().toLowerCase();
+    return state.entries.filter(e=>(e.kind||"weight")!=="cardio" && e.date===date && e.exercise.trim().toLowerCase()===k);
+  }
+  function refreshSetNo(){
+    const badge=$("#setNoBadge");
+    const ex=$("#fExercise").value.trim(), d=$("#fDate").value||today();
+    if(editingId){
+      const done=setsFor(ex,d);
+      const i=done.findIndex(e=>e.id===editingId);
+      badge.classList.add("editing");
+      badge.innerHTML=`${i>-1?i+1:"–"}<span>editing this set</span>`;
+      return;
+    }
+    badge.classList.remove("editing");
+    const n=setsFor(ex,d).length+1;
+    badge.innerHTML=`${n}<span>${n===1?"first set today":(n-1)+" already logged"}</span>`;
+  }
+  $("#fExercise").addEventListener("input",refreshSetNo);
+  $("#fDate").addEventListener("change",refreshSetNo);
+
   function setLogKind(k){
     logKind=k;
     form.dataset.kind=k;
     $("#repsLabel").textContent = k==="hold" ? "Hold (seconds)" : "Reps";
     $("#logTitle").textContent = KIND_TITLE[k]||"Log a set";
-    $("#saveBtn").textContent = editingId ? "Save changes" : (k==="cardio"?"Add session":k==="hold"?"Add hold":"Add set");
+    $("#saveBtn").textContent = editingId ? "Save changes" : (k==="cardio"?"Log session":k==="hold"?"Log hold":"Log set");
   }
-  function resetForm(){
+  function resetForm(keepExercise){
+    const ex = keepExercise ? $("#fExercise").value : "";
+    const d  = keepExercise ? ($("#fDate").value||today()) : today();
+    const reps = keepExercise ? $("#fReps").value : 10;
+    const wt = keepExercise ? $("#fWeight").value : "";
     editingId=null;
     form.reset();
-    $("#fDate").value=today();
-    $("#fSets").value=3; $("#fReps").value=10; $("#fWeight").value=""; $("#fMinutes").value="";
+    $("#fExercise").value=ex;
+    $("#fDate").value=d;
+    $("#fReps").value=reps; $("#fWeight").value=wt; $("#fMinutes").value="";
     $("#cancelEdit").style.display="none";
     $("#editFlag").classList.remove("on");
-    setLogKind("weight");
+    setLogKind(keepExercise?logKind:"weight");
+    refreshSetNo();
   }
   form.addEventListener("submit",e=>{
     e.preventDefault();
     const exercise=$("#fExercise").value.trim();
     if(!exercise){ toast("Add an exercise name."); return; }
-    const base={ id: editingId||uid(), exercise, date: $("#fDate").value || today(), unit: unit(), notes: $("#fNotes").value.trim() };
+    const base={ id: editingId||uid(), exercise, date: $("#fDate").value || today(), unit: unit(), sets:1, notes: $("#fNotes").value.trim() };
     let entry;
     if(logKind==="cardio"){
       const min=Math.max(1,parseInt($("#fMinutes").value,10)||0);
       if(!min){ toast("Enter the minutes."); return; }
-      entry=Object.assign(base,{kind:"cardio", minutes:min, sets:1, reps:0, weight:0});
-    }else if(logKind==="hold"){
-      entry=Object.assign(base,{kind:"hold",
-        sets:Math.max(1,parseInt($("#fSets").value,10)||1),
-        reps:Math.max(1,parseInt($("#fReps").value,10)||1), weight:0});
+      entry=Object.assign(base,{kind:"cardio", minutes:min, reps:0, weight:0});
     }else{
-      entry=Object.assign(base,{kind:"weight",
-        sets:Math.max(1,parseInt($("#fSets").value,10)||1),
-        reps:Math.max(1,parseInt($("#fReps").value,10)||1),
-        weight:Math.max(0,parseFloat($("#fWeight").value)||0)});
+      const reps=Math.max(1,parseInt($("#fReps").value,10)||0);
+      if(!reps){ toast(logKind==="hold"?"Enter the seconds held.":"Enter your reps."); return; }
+      entry=Object.assign(base,{kind:logKind, reps,
+        weight: logKind==="hold" ? 0 : Math.max(0,parseFloat($("#fWeight").value)||0)});
     }
     if(editingId){
       const i=state.entries.findIndex(x=>x.id===editingId);
       if(i>-1) state.entries[i]=entry;
-      toast("Updated.");
-    }else{
-      state.entries.push(entry);
-      toast(logKind==="cardio"?"Cardio logged.":logKind==="hold"?"Hold logged.":"Set logged. Nice work.");
+      save(); resetForm(); renderAll(); go("dash"); toast("Updated.");
+      return;
     }
-    save(); resetForm(); renderAll(); go("dash");
+    state.entries.push(entry);
+    save();
+    if(logKind==="cardio"){
+      resetForm(); renderAll(); go("dash"); toast("Cardio logged.");
+      return;
+    }
+    // stay put so the next set is one tap away
+    const n=setsFor(entry.exercise,entry.date).length;
+    resetForm(true);
+    renderAll();
+    toast(`Set ${n} logged — ready for set ${n+1}.`);
   });
-  $("#cancelEdit").addEventListener("click",resetForm);
+  $("#cancelEdit").addEventListener("click",()=>{ resetForm(); toast("Edit cancelled."); });
+  $("#doneBtn").addEventListener("click",()=>{ resetForm(); renderAll(); go("dash"); });
 
   function editEntry(id){
     const e=state.entries.find(x=>x.id===id); if(!e) return;
@@ -768,18 +911,59 @@
     if(kind==="cardio"){
       $("#fMinutes").value=e.minutes||0;
     }else{
-      $("#fSets").value=e.sets; $("#fReps").value=e.reps;
+      $("#fReps").value=e.reps;
       if(kind==="weight") $("#fWeight").value = e.weight ? round(toDisplay(e.weight,e.unit),1) : "";
     }
     $("#saveBtn").textContent="Save changes";
     $("#cancelEdit").style.display="inline-block";
     $("#editFlag").classList.add("on");
     go("log");
+    refreshSetNo();
   }
   function deleteEntry(id){
-    if(!confirm("Delete this set? This can't be undone.")) return;
     state.entries=state.entries.filter(x=>x.id!==id);
+    if(editingId===id) resetForm();
     save(); renderAll(); toast("Set deleted.");
+  }
+
+  // Two-tap delete. iOS home-screen apps can suppress confirm() dialogs entirely,
+  // which silently swallowed the action, so the confirmation lives in the button.
+  let armedBtn=null, armedT=null;
+  function disarm(){
+    if(armedBtn){
+      if(armedBtn.isConnected){ armedBtn.textContent=armedBtn.dataset.label||"Del"; armedBtn.classList.remove("armed"); }
+      armedBtn.dataset.armed="";
+      armedBtn=null;
+    }
+    clearTimeout(armedT);
+  }
+  function armDelete(btn, run){
+    if(btn.dataset.armed==="1"){ disarm(); run(); return; }
+    disarm();
+    armedBtn=btn;
+    btn.dataset.label=btn.textContent;
+    btn.dataset.armed="1";
+    btn.textContent="Sure?";
+    btn.classList.add("armed");
+    armedT=setTimeout(disarm,3500);
+  }
+  // one delegated listener per container, so re-renders can never orphan a handler
+  function wireRows(container, onEdit, onDelete){
+    if(container.dataset.wired) return;
+    container.dataset.wired="1";
+    container.addEventListener("click",ev=>{
+      const ed=ev.target.closest("[data-edit],[data-editb],[data-editn]");
+      if(ed && container.contains(ed)){
+        disarm();
+        onEdit(ed.dataset.edit||ed.dataset.editb||ed.dataset.editn);
+        return;
+      }
+      const dl=ev.target.closest("[data-del],[data-delb],[data-deln]");
+      if(dl && container.contains(dl)){
+        const id=dl.dataset.del||dl.dataset.delb||dl.dataset.deln;
+        armDelete(dl,()=>onDelete(id));
+      }
+    });
   }
 
   // ================= RENDER: rows =================
@@ -788,44 +972,80 @@
     entries.forEach(e=>{ (map[e.date]=map[e.date]||[]).push(e); });
     return Object.keys(map).sort((a,b)=>b.localeCompare(a)).map(k=>({date:k,items:map[k]}));
   }
-  function rowHTML(e){
+  function entryVolume(e){
+    const k=e.kind||"weight";
+    return (k!=="weight" || !e.weight) ? 0 : e.reps*toDisplay(e.weight,e.unit);
+  }
+  // group a day's entries by exercise, preserving the order they were logged
+  function byExercise(items){
+    const order=[], map={};
+    items.forEach(e=>{
+      const k=e.exercise.trim().toLowerCase();
+      if(!map[k]){ map[k]={name:e.exercise, sets:[]}; order.push(k); }
+      map[k].sets.push(e);
+    });
+    return order.map(k=>map[k]);
+  }
+  function setValueHTML(e){
     const kind=e.kind||"weight";
-    let sub, load;
+    if(kind==="cardio") return `<b>${e.minutes}</b> min`;
+    if(kind==="hold")   return `<b>${e.reps}</b> sec`;
+    return e.weight>0
+      ? `<b>${e.reps}</b> reps × <b>${fmt(toDisplay(e.weight,e.unit))}</b> ${unit()}`
+      : `<b>${e.reps}</b> reps · bodyweight`;
+  }
+  function exGroupHTML(g){
+    const kind=g.sets[0].kind||"weight";
     if(kind==="cardio"){
-      sub=`Incline walk`; load=`${e.minutes}<u>min</u>`;
-    }else if(kind==="hold"){
-      sub=`${e.sets} × ${e.reps} sec`; load=`${e.reps}<u>sec</u>`;
-    }else{
-      sub=`${e.sets} × ${e.reps}`;
-      load = e.weight>0 ? `${fmt(toDisplay(e.weight,e.unit))}<u>${unit()}</u>` : `<u>bodyweight</u>`;
+      const mins=g.sets.reduce((s,e)=>s+(e.minutes||0),0);
+      return `<div class="exgroup">
+        <div class="exhead"><span class="dot" style="background:${exColor(g.name)}"></span>
+          <span class="nm">${escapeHTML(g.name)}</span>
+          <span class="meta">${mins} min</span></div>
+        ${g.sets.map((e,i)=>setLineHTML(e,i,false)).join("")}
+      </div>`;
     }
-    return `<div class="row">
-      <span class="dot" style="background:${exColor(e.exercise)}"></span>
-      <div>
-        <div class="ex">${escapeHTML(e.exercise)}</div>
-        <div class="sub">${sub}${e.notes?" · "+escapeHTML(e.notes):""}</div>
-      </div>
-      <div style="display:flex;align-items:center;gap:12px;justify-content:flex-end">
-        <div class="load">${load}</div>
-        <div class="rowbtns">
-          <button class="iconbtn" data-edit="${e.id}">Edit</button>
-          <button class="iconbtn danger" data-del="${e.id}">Del</button>
-        </div>
-      </div>
+    let meta;
+    if(kind==="hold"){
+      const best=Math.max(...g.sets.map(e=>e.reps));
+      meta=`${g.sets.length} set${g.sets.length>1?"s":""} · best ${best} sec`;
+    }else{
+      const vol=g.sets.reduce((s,e)=>s+entryVolume(e),0);
+      const top=Math.max(...g.sets.map(e=>toDisplay(e.weight||0,e.unit)));
+      meta=`${g.sets.length} set${g.sets.length>1?"s":""}`
+         + (top>0?` · top ${fmt(top)} ${unit()}`:"")
+         + (vol>0?` · ${fmt(vol)} ${unit()} volume`:"");
+    }
+    // mark the hardest set of the group
+    const scores=g.sets.map(e=>kind==="hold" ? e.reps : e1rm(toDisplay(e.weight||0,e.unit),e.reps));
+    const bestIdx=scores.indexOf(Math.max(...scores));
+    return `<div class="exgroup">
+      <div class="exhead"><span class="dot" style="background:${exColor(g.name)}"></span>
+        <span class="nm">${escapeHTML(g.name)}</span>
+        <span class="meta">${meta}</span></div>
+      ${g.sets.map((e,i)=>setLineHTML(e,i,i===bestIdx && g.sets.length>1)).join("")}
     </div>`;
   }
-  function entryVolume(e){ return (e.kind&&e.kind!=="weight")||!e.weight ? 0 : e.sets*e.reps*toDisplay(e.weight,e.unit); }
+  function setLineHTML(e,i,isBest){
+    return `<div class="setline${isBest?" best":""}">
+      <span class="sn">${i+1}</span>
+      <span class="sv">${setValueHTML(e)}${e.notes?`<span class="snote">${escapeHTML(e.notes)}</span>`:""}</span>
+      <span class="rowbtns">
+        <button class="iconbtn" data-edit="${e.id}">Edit</button>
+        <button class="iconbtn danger" data-del="${e.id}">Del</button>
+      </span>
+    </div>`;
+  }
   function renderList(container, entries, emptyMsg){
     if(!entries.length){ container.innerHTML=`<div class="empty"><div class="big">Nothing here yet</div>${emptyMsg}</div>`; return; }
-    const groups=groupByDay(entries);
-    container.innerHTML=groups.map(g=>{
+    container.innerHTML=groupByDay(entries).map(g=>{
       const vol=g.items.reduce((s,e)=>s+entryVolume(e),0);
+      const nSets=g.items.filter(e=>(e.kind||"weight")!=="cardio").length;
       return `<div class="day-head"><span class="d">${prettyDate(g.date)}</span>
-        <span class="m">${g.items.length} entr${g.items.length>1?"ies":"y"}${vol>0?" · "+fmt(vol)+" "+unit()+" volume":""}</span></div>
-        ${g.items.map(rowHTML).join("")}`;
+        <span class="m">${nSets} set${nSets===1?"":"s"}${vol>0?" · "+fmt(vol)+" "+unit()+" volume":""}</span></div>
+        ${byExercise(g.items).map(exGroupHTML).join("")}`;
     }).join("");
-    container.querySelectorAll("[data-edit]").forEach(b=>b.addEventListener("click",()=>editEntry(b.dataset.edit)));
-    container.querySelectorAll("[data-del]").forEach(b=>b.addEventListener("click",()=>deleteEntry(b.dataset.del)));
+    wireRows(container, editEntry, deleteEntry);
   }
 
   function renderDash(){
@@ -868,7 +1088,7 @@
 
     // recent list (last ~8 days worth, cap groups)
     const sorted=[...state.entries].sort((a,b)=>b.date.localeCompare(a.date));
-    renderList($("#recent"), sorted.slice(0,40), "Head to <b>Log</b> and add your first set.");
+    renderList($("#recent"), sorted.slice(0,60), "Head to <b>Log</b> and add your first set.");
   }
 
   function currentStreak(daySet){
@@ -935,30 +1155,186 @@
   }
 
   // ================= PROGRESS =================
-  function renderProgress(){
-    const sel=$("#progEx");
-    const exWithData=Array.from(new Set(state.entries.filter(e=>(e.kind||"weight")==="weight" && e.weight>0).map(e=>e.exercise))).sort((a,b)=>a.localeCompare(b));
-    const prev=sel.value;
-    sel.innerHTML = exWithData.length ? exWithData.map(x=>`<option>${escapeHTML(x)}</option>`).join("")
-                                      : `<option>No weighted lifts yet</option>`;
-    if(prev && exWithData.includes(prev)) sel.value=prev;
-    drawProgressChart();
-  }
-  $("#progEx").addEventListener("change",drawProgressChart);
+  // Everything below reads set-level entries, so "sets" and "top set" are real
+  // counts rather than something inferred from a packed sets x reps field.
+  let progRange = 30;
 
-  function drawProgressChart(){
+  function inRange(e){
+    if(!progRange) return true;
+    return e.date >= dateKey(new Date(Date.now()-(progRange-1)*86400000));
+  }
+  function liftSets(){ return state.entries.filter(e=>(e.kind||"weight")!=="cardio" && inRange(e)); }
+  function weightedSets(){ return state.entries.filter(e=>(e.kind||"weight")==="weight" && e.weight>0 && inRange(e)); }
+  function weekKey(d){
+    const [y,m,dd]=d.split("-").map(Number);
+    const dt=new Date(y,m-1,dd);
+    dt.setDate(dt.getDate()-((dt.getDay()+6)%7));   // back to Monday
+    return dateKey(dt);
+  }
+
+  $$("#rangeBar button").forEach(b=>b.addEventListener("click",()=>{
+    progRange=parseInt(b.dataset.range,10);
+    $$("#rangeBar button").forEach(x=>x.classList.toggle("on",x===b));
+    renderProgress();
+  }));
+
+  function renderProgress(){
+    const sets=liftSets();
+    const sessions=new Set(sets.map(e=>e.date));
+    const vol=sets.reduce((s,e)=>s+entryVolume(e),0);
+    const label=progRange?`last ${progRange} days`:"all time";
+
+    $("#progStats").innerHTML=`
+      <div class="panel stat accent"><div class="k">${sets.length}</div><div class="l">Sets · ${label}</div></div>
+      <div class="panel stat"><div class="k">${sessions.size}</div><div class="l">Sessions</div></div>
+      <div class="panel stat accent-y"><div class="k">${vol>=1000?round(vol/1000,1)+"k":fmt(vol)}</div><div class="l">Volume (${unit()})</div></div>
+      <div class="panel stat"><div class="k">${sessions.size?round(sets.length/sessions.size,1):0}</div><div class="l">Avg sets / session</div></div>`;
+
+    renderWeeklyVolume(sets);
+    renderExerciseSpread(sets);
+
+    // exercise picker — anything with logged sets in range
+    const sel=$("#progEx");
+    const names=Array.from(new Set(sets.map(e=>e.exercise))).sort((a,b)=>a.localeCompare(b));
+    const prev=sel.value;
+    sel.innerHTML = names.length ? names.map(x=>`<option>${escapeHTML(x)}</option>`).join("")
+                                 : `<option>Nothing logged yet</option>`;
+    if(prev && names.includes(prev)) sel.value=prev;
+
+    renderExerciseDetail();
+    renderSessionTable(sets);
+  }
+  $("#progEx").addEventListener("change",renderExerciseDetail);
+
+  // ---- weekly volume bars ----
+  function renderWeeklyVolume(sets){
+    const byWeek={};
+    sets.forEach(e=>{ const k=weekKey(e.date); byWeek[k]=(byWeek[k]||0)+entryVolume(e); });
+    const keys=Object.keys(byWeek).sort();
+    const series=keys.map(k=>({x:k,y:Math.round(byWeek[k])}));
+    if(series.length>=2){
+      const last=series[series.length-1].y, prev=series[series.length-2].y;
+      const d=last-prev;
+      $("#wkLegend").innerHTML = prev
+        ? `This week ${d>=0?"+":""}${Math.round(d/prev*100)}% vs last`
+        : `${series.length} weeks tracked`;
+    } else $("#wkLegend").textContent = series.length?"First week tracked":"";
+    barChart($("#wkChart"), series, unit());
+  }
+
+  // ---- where the work goes ----
+  function renderExerciseSpread(sets){
+    const map={};
+    sets.forEach(e=>{ const k=e.exercise; if(!map[k]) map[k]={n:0,v:0}; map[k].n++; map[k].v+=entryVolume(e); });
+    const rows=Object.keys(map).map(k=>({name:k,n:map[k].n,v:map[k].v}))
+      .sort((a,b)=>b.n-a.n).slice(0,8);
+    if(!rows.length){ $("#exBars").innerHTML=`<div class="empty"><div class="big">No sets yet</div>Log a few and this fills in.</div>`; return; }
+    const max=rows[0].n;
+    $("#exBars").innerHTML=`<div class="hbar">${rows.map(r=>`
+      <div class="r">
+        <div class="t"><span class="n">${escapeHTML(r.name)}</span>
+          <span class="v">${r.n} set${r.n===1?"":"s"}${r.v>0?" · "+fmt(r.v)+" "+unit():""}</span></div>
+        <div class="track"><div class="fill" style="width:${Math.max(4,r.n/max*100)}%;background:${exColor(r.name)}"></div></div>
+      </div>`).join("")}</div>`;
+  }
+
+  // ---- single-exercise detail ----
+  function renderExerciseDetail(){
     const ex=$("#progEx").value;
-    const pts = state.entries.filter(e=>e.exercise===ex)
-      .map(e=>({date:e.date, y:e1rm(toDisplay(e.weight,e.unit),e.reps), raw:toDisplay(e.weight,e.unit)}))
-      .sort((a,b)=>a.date.localeCompare(b.date));
-    // best e1rm per day
-    const byDay={}; pts.forEach(p=>{ if(!byDay[p.date]||p.y>byDay[p.date].y) byDay[p.date]=p; });
-    const series=Object.values(byDay).sort((a,b)=>a.date.localeCompare(b.date));
-    const best = series.reduce((m,p)=>p.raw>m?p.raw:m,0);
-    $("#progLegend").innerHTML = series.length
-      ? `Best top set: <span class="pr">${fmt(best)} ${unit()}</span> · Epley estimate`
-      : "";
-    lineChart($("#progChart"), series.map(p=>({x:p.date,y:p.y})), unit());
+    const mine=liftSets().filter(e=>e.exercise===ex);
+    const isHold=mine.length && (mine[0].kind==="hold");
+    const weighted=mine.filter(e=>(e.kind||"weight")==="weight" && e.weight>0);
+
+    // PR panel
+    if(!mine.length){
+      $("#prPanel").innerHTML=`<div class="empty"><div class="big">No sets in this range</div>Try a wider range, or log this exercise.</div>`;
+    }else if(isHold){
+      const best=Math.max(...mine.map(e=>e.reps));
+      const total=mine.reduce((s,e)=>s+e.reps,0);
+      $("#prPanel").innerHTML=`<div class="prgrid">
+        <div class="p gold"><b>${best}</b><span>Best hold</span><em>seconds</em></div>
+        <div class="p"><b>${mine.length}</b><span>Sets</span></div>
+        <div class="p"><b>${new Set(mine.map(e=>e.date)).size}</b><span>Sessions</span></div>
+        <div class="p"><b>${total}</b><span>Total time</span><em>seconds</em></div></div>`;
+    }else{
+      const heaviest=weighted.length?Math.max(...weighted.map(e=>toDisplay(e.weight,e.unit))):0;
+      const bestE=weighted.length?Math.max(...weighted.map(e=>e1rm(toDisplay(e.weight,e.unit),e.reps))):0;
+      const mostReps=Math.max(...mine.map(e=>e.reps));
+      $("#prPanel").innerHTML=`<div class="prgrid">
+        <div class="p gold"><b>${heaviest?fmt(heaviest):"–"}</b><span>Heaviest set</span><em>${heaviest?unit():"bodyweight only"}</em></div>
+        <div class="p"><b>${bestE?fmt(bestE):"–"}</b><span>Best est. 1RM</span><em>${bestE?unit():""}</em></div>
+        <div class="p"><b>${mostReps}</b><span>Most reps</span><em>in one set</em></div>
+        <div class="p"><b>${mine.length}</b><span>Sets logged</span><em>${new Set(mine.map(e=>e.date)).size} sessions</em></div></div>`;
+    }
+
+    // e1RM trend — best set per session
+    const byDay={};
+    weighted.forEach(e=>{
+      const v=e1rm(toDisplay(e.weight,e.unit),e.reps);
+      if(!byDay[e.date] || v>byDay[e.date]) byDay[e.date]=v;
+    });
+    const eKeys=Object.keys(byDay).sort();
+    $("#progLegend").textContent = eKeys.length ? "Best set of each session · Epley estimate" : "";
+    lineChart($("#progChart"), eKeys.map(k=>({x:k,y:byDay[k]})), unit());
+
+    // volume per session
+    const volDay={};
+    mine.forEach(e=>{ volDay[e.date]=(volDay[e.date]||0)+entryVolume(e); });
+    const vKeys=Object.keys(volDay).sort().filter(k=>volDay[k]>0);
+    $("#volLegend").textContent = vKeys.length ? "Reps × weight, summed per session" : "";
+    barChart($("#volChart"), vKeys.map(k=>({x:k,y:Math.round(volDay[k])})), unit(), "#2BBE6A");
+  }
+
+  // ---- recent sessions table ----
+  function renderSessionTable(sets){
+    const byDay={};
+    sets.forEach(e=>{ (byDay[e.date]=byDay[e.date]||[]).push(e); });
+    const days=Object.keys(byDay).sort((a,b)=>b.localeCompare(a)).slice(0,10);
+    if(!days.length){ $("#sessionTable").innerHTML=`<div class="empty"><div class="big">No sessions yet</div>Your training days will show up here.</div>`; return; }
+    $("#sessionTable").innerHTML=`<table class="ptable">
+      <tr><th>Session</th><th>Sets</th><th>Volume</th><th>Top set</th></tr>
+      ${days.map(d=>{
+        const items=byDay[d];
+        const vol=items.reduce((s,e)=>s+entryVolume(e),0);
+        const w=items.filter(e=>(e.kind||"weight")==="weight" && e.weight>0);
+        let top="—";
+        if(w.length){
+          const b=w.reduce((m,e)=>e1rm(toDisplay(e.weight,e.unit),e.reps)>e1rm(toDisplay(m.weight,m.unit),m.reps)?e:m);
+          top=`${b.reps} × ${fmt(toDisplay(b.weight,b.unit))} ${unit()}`;
+        }
+        const exN=new Set(items.map(e=>e.exercise)).size;
+        return `<tr><td class="ex">${prettyDate(d)}<span style="display:block;color:var(--ash-dim);font-size:11.5px;font-weight:400">${exN} exercise${exN===1?"":"s"}</span></td>
+          <td>${items.length}</td><td>${vol>0?fmt(vol)+" "+unit():"—"}</td><td>${top}</td></tr>`;
+      }).join("")}
+    </table>`;
+  }
+
+  // ---- simple bar chart ----
+  function barChart(svg, series, unitLabel, color){
+    color=color||"#2F6BFF";
+    const W=720,H=260, pad={l:52,r:14,t:16,b:34};
+    if(!series.length){
+      svg.innerHTML=`<text x="${W/2}" y="${H/2}" fill="#6C7480" font-size="15" text-anchor="middle" font-family="Inter">No data to chart yet</text>`;
+      return;
+    }
+    const max=Math.max(...series.map(p=>p.y))||1;
+    const plotW=W-pad.l-pad.r, plotH=H-pad.t-pad.b;
+    const slot=plotW/series.length, bw=Math.max(6,Math.min(46,slot*0.62));
+    let g="";
+    for(let t=0;t<=3;t++){
+      const v=max*t/3, y=pad.t+plotH-(v/max)*plotH;
+      g+=`<line x1="${pad.l}" y1="${y}" x2="${W-pad.r}" y2="${y}" stroke="#262A32" stroke-width="1"/>`;
+      g+=`<text x="${pad.l-8}" y="${y+4}" fill="#6C7480" font-size="11" text-anchor="end" font-family="Inter">${v>=1000?round(v/1000,1)+"k":Math.round(v)}</text>`;
+    }
+    const step=Math.ceil(series.length/7);
+    series.forEach((p,i)=>{
+      const bh=Math.max(2,(p.y/max)*plotH);
+      const x=pad.l+slot*i+(slot-bw)/2, y=pad.t+plotH-bh;
+      g+=`<rect x="${x}" y="${y}" width="${bw}" height="${bh}" rx="3" fill="${color}" opacity="${i===series.length-1?1:.62}"/>`;
+      if(i%step===0||i===series.length-1)
+        g+=`<text x="${x+bw/2}" y="${H-12}" fill="#6C7480" font-size="10.5" text-anchor="middle" font-family="Inter">${shortDate(p.x)}</text>`;
+    });
+    svg.innerHTML=g;
   }
 
   // ================= BODY =================
@@ -1012,13 +1388,11 @@
           <button class="iconbtn danger" data-delb="${b.id}">Del</button>
         </div>
       </div></div>`).join("");
-    $("#bodyRows").querySelectorAll("[data-editb]").forEach(btn=>btn.addEventListener("click",()=>editBody(btn.dataset.editb)));
-    $("#bodyRows").querySelectorAll("[data-delb]").forEach(btn=>btn.addEventListener("click",()=>{
-      if(!confirm("Delete this weigh-in?")) return;
-      state.body=state.body.filter(x=>x.id!==btn.dataset.delb);
-      if(editingBodyId===btn.dataset.delb) resetBodyForm();
-      save(); renderBody();
-    }));
+    wireRows($("#bodyRows"), editBody, id=>{
+      state.body=state.body.filter(x=>x.id!==id);
+      if(editingBodyId===id) resetBodyForm();
+      save(); renderBody(); toast("Weigh-in deleted.");
+    });
   }
 
   // ================= NUTRITION =================
@@ -1091,13 +1465,11 @@
           </div>
         </div>`).join("")}`;
     }).join("");
-    $("#nutriRows").querySelectorAll("[data-editn]").forEach(btn=>btn.addEventListener("click",()=>editNutri(btn.dataset.editn)));
-    $("#nutriRows").querySelectorAll("[data-deln]").forEach(btn=>btn.addEventListener("click",()=>{
-      if(!confirm("Delete this entry?")) return;
-      state.nutrition=state.nutrition.filter(x=>x.id!==btn.dataset.deln);
-      if(editingNutriId===btn.dataset.deln) resetNutriForm();
-      save(); renderNutrition();
-    }));
+    wireRows($("#nutriRows"), editNutri, id=>{
+      state.nutrition=state.nutrition.filter(x=>x.id!==id);
+      if(editingNutriId===id) resetNutriForm();
+      save(); renderNutrition(); toast("Entry deleted.");
+    });
   }
 
   // ================= line chart (dependency-free SVG) =================
@@ -1155,10 +1527,15 @@
     toast("Backup exported.");
   });
   $("#csvBtn").addEventListener("click",()=>{
-    const head=["date","exercise","sets","reps","weight","unit","notes"];
+    const head=["date","exercise","set","reps","weight","unit","kind","notes"];
+    const counter={};
     const rows=state.entries.slice().sort((a,b)=>a.date.localeCompare(b.date))
-      .map(e=>[e.date,e.exercise,e.sets,e.reps,e.weight,e.unit,(e.notes||"").replace(/"/g,'""')]
-        .map(v=>/[",\n]/.test(String(v))?`"${v}"`:v).join(","));
+      .map(e=>{
+        const k=e.date+"|"+e.exercise.toLowerCase();
+        counter[k]=(counter[k]||0)+1;
+        return [e.date,e.exercise,counter[k],e.reps,e.weight,e.unit,e.kind||"weight",(e.notes||"").replace(/"/g,'""')]
+          .map(v=>/[",\n]/.test(String(v))?`"${v}"`:v).join(",");
+      });
     const blob=new Blob([head.join(",")+"\n"+rows.join("\n")],{type:"text/csv"});
     download(blob, `ironlog-workouts-${today()}.csv`);
     toast("CSV exported.");
@@ -1186,8 +1563,16 @@
     r.readAsText(file);
   });
   $("#wipeBtn").addEventListener("click",()=>{
-    if(!confirm("Erase ALL workouts, body and nutrition data on this device? Export a backup first if you want to keep it.")) return;
-    state={entries:[],body:[],nutrition:[],settings:{unit:unit()}}; save(); renderAll(); toast("All data erased.");
+    const b=$("#wipeBtn");
+    if(b.dataset.armed!=="1"){
+      b.dataset.armed="1"; b.textContent="Tap again to erase";
+      b.classList.add("armed");
+      setTimeout(()=>{ if(b.isConnected){ b.dataset.armed=""; b.textContent="Erase all"; b.classList.remove("armed"); } },4000);
+      toast("Export a backup first if you want to keep it.");
+      return;
+    }
+    b.dataset.armed=""; b.textContent="Erase all"; b.classList.remove("armed");
+    state={entries:[],body:[],nutrition:[],settings:{unit:unit(),schema:2}}; save(); renderAll(); toast("All data erased.");
   });
   function download(blob,name){
     const url=URL.createObjectURL(blob); const a=document.createElement("a");
@@ -1260,12 +1645,19 @@
     resetForm();
     setLogKind(l.kind==="hold"?"hold":"weight");
     $("#fExercise").value=l.ex;
-    $("#fSets").value=l.sets;
     $("#fReps").value=l.reps;
     $("#fDate").value=today();
     go("log");
-    if(l.kind==="hold"){ toast("Loaded "+l.ex+" — log your hold."); $("#fSets").focus(); }
-    else { toast("Loaded "+l.ex+" — add your weight or log bodyweight."); $("#fWeight").focus(); }
+    refreshSetNo();
+    const done=setsFor(l.ex,today()).length;
+    const left=Math.max(0,l.sets-done);
+    if(l.kind==="hold"){
+      $("#fReps").focus();
+      toast(`${l.ex} — target ${l.sets} × ${l.reps} sec. ${left?left+" to go.":"Target met."}`);
+    }else{
+      $("#fWeight").focus();
+      toast(`${l.ex} — target ${l.sets} × ${l.reps}. ${left?left+" set"+(left>1?"s":"")+" to go.":"Target met."}`);
+    }
   }
   function startWarmup(min){
     resetForm();
@@ -1303,6 +1695,7 @@
     }
     syncUnitUI();
     renderAll();
+    refreshSetNo();
     const badge = document.getElementById("syncBadge");
     if(badge){
       badge.textContent = HAS_CLOUD ? "● Synced" : "● On this device";
