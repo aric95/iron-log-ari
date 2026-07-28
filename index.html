@@ -635,6 +635,15 @@
 
   <!-- ================= DATA ================= -->
   <section class="view" id="data">
+    <h2 class="sec">Sync</h2>
+    <div class="panel">
+      <div class="callout" id="syncInfo">Checking sync…</div>
+      <div class="data-actions" id="syncActions" style="display:none">
+        <button class="btn primary" id="signInBtn">Sign in with Google</button>
+        <button class="btn ghost" id="signOutBtn" style="display:none">Sign out</button>
+      </div>
+    </div>
+
     <h2 class="sec">Your data</h2>
     <div class="panel">
       <div class="callout">
@@ -688,6 +697,12 @@
 </nav>
 
 <div id="toast"></div>
+
+<!-- Firebase (compat build so it works with this classic script). Loaded from Google's CDN;
+     if it fails to load or isn't configured, the app silently falls back to on-device storage. -->
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
 
 <script>
 "use strict";
@@ -866,6 +881,130 @@
     return null;
   }
   // start from the local cache instantly; cloud data (if any) loads in boot() and overwrites
+  // ================================================================
+  //  FIREBASE SYNC  —  paste your project's config below.
+  //  (See firebase-sync-setup.md. These values are safe to ship in the
+  //   file; your data is protected by Firestore rules, not by hiding them.)
+  // ================================================================
+  const FIREBASE_CONFIG = {
+    apiKey: "",
+    authDomain: "",
+    projectId: "",
+    storageBucket: "",
+    messagingSenderId: "",
+    appId: ""
+  };
+
+  // Firebase is used only when NOT running inside Claude, and only once config is filled in.
+  const FB_READY = !HAS_CLOUD
+                && typeof firebase !== "undefined"
+                && !!FIREBASE_CONFIG.apiKey
+                && !!FIREBASE_CONFIG.projectId;
+  let fbAuth=null, fbDb=null, fbUser=null, fbUnsub=null, fbSaveTimer=null, lastPushJSON=null;
+  if(FB_READY){
+    try{
+      firebase.initializeApp(FIREBASE_CONFIG);
+      fbAuth = firebase.auth();
+      fbDb   = firebase.firestore();
+    }catch(e){ console.error("Firebase init failed:", e); }
+  }
+  function fbDocRef(){
+    if(!fbDb || !fbUser) return null;
+    return fbDb.collection("users").doc(fbUser.uid).collection("app").doc("ironlog");
+  }
+  async function fbPull(){
+    const ref=fbDocRef(); if(!ref) return null;
+    try{ const snap=await ref.get(); if(snap.exists){ const d=snap.data(); if(d&&d.json) return norm(JSON.parse(d.json)); } }
+    catch(e){ console.error("fb pull:", e); }
+    return null;
+  }
+  async function fbPush(){
+    const ref=fbDocRef(); if(!ref) return;
+    const json=JSON.stringify(state);
+    lastPushJSON=json;
+    try{ await ref.set({ json, updatedAt: Date.now() }); }
+    catch(e){ console.error("fb push:", e); toast("Couldn't reach the cloud — saved on this device."); }
+  }
+  function fbSubscribe(){
+    const ref=fbDocRef(); if(!ref) return;
+    if(fbUnsub){ fbUnsub(); }
+    fbUnsub=ref.onSnapshot(snap=>{
+      if(!snap.exists) return;
+      const d=snap.data(); if(!d||!d.json) return;
+      if(d.json===lastPushJSON) return;              // ignore the echo of our own write
+      try{
+        state=norm(JSON.parse(d.json));
+        try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){}
+        syncUnitUI(); renderAll(); refreshSetNo(); renderLastTime();
+        toast("Synced from another device.");
+      }catch(e){ console.error(e); }
+    }, err=>console.error("fb snapshot:", err));
+  }
+  // union entries/body/nutrition by id so the first sign-in never drops data from either side
+  function mergeStates(a,b){
+    const A=norm(a), B=norm(b);
+    const byId=(x,y)=>{ const m={}; [...x,...y].forEach(o=>{ if(o&&o.id) m[o.id]=o; }); return Object.values(m); };
+    A.entries=byId(A.entries,B.entries);
+    A.body=byId(A.body,B.body);
+    A.nutrition=byId(A.nutrition,B.nutrition);
+    A.settings=Object.assign({}, A.settings, B.settings);
+    return A;
+  }
+  function fbSignIn(){
+    if(!fbAuth) return;
+    fbAuth.signInWithPopup(new firebase.auth.GoogleAuthProvider())
+      .catch(e=>{ console.error(e); toast("Sign-in failed or was cancelled."); });
+  }
+  function fbSignOut(){ if(fbAuth) fbAuth.signOut(); }
+
+  if(FB_READY && fbAuth){
+    fbAuth.onAuthStateChanged(async (user)=>{
+      fbUser = user || null;
+      updateSyncUI();
+      if(fbUser){
+        const remote = await fbPull();
+        if(remote){ state = mergeStates(state, remote); }   // combine local + cloud, lose nothing
+        await fbPush();                                      // write the merged result back
+        try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){}
+        syncUnitUI(); renderAll(); refreshSetNo(); renderLastTime();
+        fbSubscribe();
+        toast(remote ? "Synced with your account." : "Signed in — this device is now syncing.");
+      }else if(fbUnsub){ fbUnsub(); fbUnsub=null; }
+    });
+  }
+  function updateSyncUI(){
+    const info=document.getElementById("syncInfo");
+    const acts=document.getElementById("syncActions");
+    const sin=document.getElementById("signInBtn");
+    const sout=document.getElementById("signOutBtn");
+    const badge=document.getElementById("syncBadge");
+    const setBadge=(t,c)=>{ if(badge){ badge.textContent=t; badge.style.color=c; } };
+    if(HAS_CLOUD){
+      if(info) info.innerHTML="Synced automatically through your <b>Claude account</b> on this platform.";
+      if(acts) acts.style.display="none";
+      setBadge("● Synced","var(--green)");
+      return;
+    }
+    if(!FB_READY){
+      if(info) info.innerHTML="Cloud sync isn't set up yet — add your Firebase config in the file to sync across devices. Until then, data is saved on <b>this device only</b> (Export/Import still works).";
+      if(acts) acts.style.display="none";
+      setBadge("● On this device","var(--ash-dim)");
+      return;
+    }
+    if(acts) acts.style.display="flex";
+    if(fbUser){
+      if(info) info.innerHTML=`Signed in as <b>${escapeHTML(fbUser.email||fbUser.displayName||"your account")}</b>. Your training syncs live across every device signed into this account.`;
+      if(sin) sin.style.display="none";
+      if(sout) sout.style.display="inline-block";
+      setBadge("● Synced","var(--green)");
+    }else{
+      if(info) info.innerHTML="Sign in with Google to sync this device with your others.";
+      if(sin) sin.style.display="inline-block";
+      if(sout) sout.style.display="none";
+      setBadge("● Not signed in","var(--ash-dim)");
+    }
+  }
+
   let state = loadLocalSync();
   let saveTimer = null;
   function save(){
@@ -875,6 +1014,10 @@
       // debounce cloud writes so rapid edits don't hammer the API
       clearTimeout(saveTimer);
       saveTimer = setTimeout(()=>{ try{ window.storage.set(KEY, s); }catch(e){} }, 400);
+    }
+    if(FB_READY && fbUser){
+      clearTimeout(fbSaveTimer);
+      fbSaveTimer = setTimeout(fbPush, 500);
     }
   }
 
