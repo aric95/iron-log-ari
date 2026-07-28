@@ -234,6 +234,24 @@
   form.log[data-kind="cardio"] #weightField{display:none}
   form.log[data-kind="cardio"] #minutesField{display:flex}
 
+  /* mode selector */
+  .modeseg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:var(--panel-2);border:1px solid var(--line);border-radius:11px;padding:4px}
+  .modeseg button{border:0;background:transparent;color:var(--ash);font-family:var(--body);font-weight:600;font-size:12.5px;padding:9px 6px;border-radius:8px;transition:.15s;line-height:1.15}
+  .modeseg button:hover{color:var(--chalk)}
+  .modeseg button.on{background:var(--blue);color:#fff}
+  @media (max-width:520px){ .modeseg button{font-size:11px;padding:9px 3px} }
+
+  /* last-time recall panel */
+  #lastTime{background:var(--panel-2);border:1px solid var(--line);border-radius:var(--radius-sm);padding:12px 14px;gap:0}
+  #lastTime .lt-h{display:flex;align-items:baseline;gap:8px;margin-bottom:8px}
+  #lastTime .lt-h b{font-family:var(--display);font-weight:700;text-transform:uppercase;letter-spacing:.06em;font-size:14px;color:var(--chalk)}
+  #lastTime .lt-h span{color:var(--ash-dim);font-size:12px;margin-left:auto;font-variant-numeric:tabular-nums}
+  #lastTime .lt-sets{display:flex;flex-wrap:wrap;gap:6px}
+  #lastTime .lt-set{background:var(--panel);border:1px solid var(--line);border-radius:7px;padding:5px 9px;font-size:13px;font-variant-numeric:tabular-nums}
+  #lastTime .lt-set i{color:var(--ash-dim);font-style:normal;font-size:11px;margin-right:4px}
+  #lastTime .lt-set b{color:var(--blue);font-weight:700}
+  #lastTime.first .lt-h b{color:var(--green)}
+
   /* ---------- plan ---------- */
   .planday.daily .tag.alt{background:var(--green)}
   .planday.daily{border-color:#2c5a3f}
@@ -448,15 +466,25 @@
     </div>
     <h2 class="sec" id="sec-workout"><span id="logTitle">Log a set</span> <span class="editing-flag" id="editFlag">· editing</span></h2>
     <form class="log panel" id="logForm" data-kind="weight" autocomplete="off">
+      <div class="field full">
+        <label>Type</label>
+        <div class="modeseg" id="modeSeg">
+          <button type="button" data-mode="weight" class="on">Set (reps + weight)</button>
+          <button type="button" data-mode="hold">Hold (seconds)</button>
+          <button type="button" data-mode="cardio">Cardio (minutes)</button>
+        </div>
+      </div>
       <div class="field">
         <label for="fExercise">Exercise</label>
-        <input id="fExercise" list="exList" placeholder="e.g. Chest Press" required>
+        <input id="fExercise" list="exList" placeholder="Start typing — e.g. Chest Press" required>
         <datalist id="exList"></datalist>
       </div>
       <div class="field">
         <label for="fDate">Date</label>
         <input id="fDate" type="date" required>
       </div>
+
+      <div class="field full" id="lastTime" style="display:none"></div>
 
       <div class="triple">
         <div class="field" id="setNoField">
@@ -664,56 +692,144 @@
 <script>
 "use strict";
 (function(){
-  const APP_VERSION = "v2.2 · per-set logging";
+  const APP_VERSION = "v2.3 · log modes + last-time";
   const KEY = "ironlog.v1";
   const KG_PER_LB = 0.45359237;
   const PLATE_COLOR = {"45":"#2F6BFF","35":"#F2B01E","25":"#2BBE6A","10":"#E23A3A","5":"#EEF1F5","2.5":"#8B5CF6",
                        "25kg":"#E23A3A","20kg":"#2F6BFF","15kg":"#F2B01E","10kg":"#2BBE6A","5kg":"#EEF1F5","2.5kg":"#8B5CF6","1.25kg":"#98A1AE"};
   const EX_COLORS = ["#2F6BFF","#E23A3A","#2BBE6A","#F2B01E","#8B5CF6","#22C3C3"];
-  const PRESET_EX = ["Incline Walk","Chest Press","Shoulder Press","Tricep Pushdown","Incline Push-ups","Plank",
-    "Leg Press","Glute Bridge","Clamshells","Calf Raise","Lat Pulldown","Seated Row","Rear Delt Fly","Bicep Curl",
-    "Bird-dog","Side Plank","Romanian Deadlift","Step-ups","Hip Thrust","Hip Abduction","Squat-to-box","Row",
-    "Push-up","Plank Circuit","Push-ups","Pull-up Negatives"];
+  // Comprehensive exercise database for the log autocomplete. Each entry carries a
+  // default kind so the log form can switch to hold/cardio mode automatically.
+  // kind: "weight" (sets×reps, weight optional) | "hold" (sets×seconds) | "cardio" (minutes)
+  const EX_DB = [
+    {ex:"Incline Walk", kind:"cardio"},
+    {ex:"Chest Press", kind:"weight"},
+    {ex:"Shoulder Press", kind:"weight"},
+    {ex:"Tricep Pushdown", kind:"weight"},
+    {ex:"Push-ups", kind:"weight"},
+    {ex:"Lateral Raise", kind:"weight"},
+    {ex:"Lat Pulldown", kind:"weight"},
+    {ex:"Seated Row", kind:"weight"},
+    {ex:"Rear Delt Fly", kind:"weight"},
+    {ex:"Bicep Curl", kind:"weight"},
+    {ex:"Hammer Curl", kind:"weight"},
+    {ex:"Face Pull", kind:"weight"},
+    {ex:"Leg Press", kind:"weight"},
+    {ex:"Glute Bridge", kind:"weight"},
+    {ex:"Leg Curl", kind:"weight"},
+    {ex:"Calf Raise", kind:"weight"},
+    {ex:"Leg Extension", kind:"weight"},
+    {ex:"Pull-up Negatives", kind:"weight"},
+    {ex:"Plank", kind:"hold"},
+    {ex:"Side Plank", kind:"hold"},
+    {ex:"Hollow-body Hold", kind:"hold"},
+    {ex:"Bird-dog", kind:"weight"},
+    {ex:"Bench Press", kind:"weight"},
+    {ex:"Incline Bench Press", kind:"weight"},
+    {ex:"Incline Chest Press", kind:"weight"},
+    {ex:"Dumbbell Bench Press", kind:"weight"},
+    {ex:"Dumbbell Fly", kind:"weight"},
+    {ex:"Cable Fly", kind:"weight"},
+    {ex:"Chest Dip", kind:"weight"},
+    {ex:"Decline Bench Press", kind:"weight"},
+    {ex:"Deadlift", kind:"weight"},
+    {ex:"Barbell Row", kind:"weight"},
+    {ex:"Dumbbell Row", kind:"weight"},
+    {ex:"One-arm Cable Row", kind:"weight"},
+    {ex:"Chest-supported Row", kind:"weight"},
+    {ex:"Pull-up", kind:"weight"},
+    {ex:"Chin-up", kind:"weight"},
+    {ex:"Straight-arm Pulldown", kind:"weight"},
+    {ex:"T-bar Row", kind:"weight"},
+    {ex:"Shrug", kind:"weight"},
+    {ex:"Overhead Press", kind:"weight"},
+    {ex:"Arnold Press", kind:"weight"},
+    {ex:"Front Raise", kind:"weight"},
+    {ex:"Upright Row", kind:"weight"},
+    {ex:"Reverse Pec Deck", kind:"weight"},
+    {ex:"Preacher Curl", kind:"weight"},
+    {ex:"Concentration Curl", kind:"weight"},
+    {ex:"Cable Curl", kind:"weight"},
+    {ex:"Overhead Tricep Extension", kind:"weight"},
+    {ex:"Skull Crusher", kind:"weight"},
+    {ex:"Close-grip Bench Press", kind:"weight"},
+    {ex:"Tricep Dip", kind:"weight"},
+    {ex:"Wrist Curl", kind:"weight"},
+    {ex:"Back Squat", kind:"weight"},
+    {ex:"Front Squat", kind:"weight"},
+    {ex:"Goblet Squat", kind:"weight"},
+    {ex:"Romanian Deadlift", kind:"weight"},
+    {ex:"Hip Thrust", kind:"weight"},
+    {ex:"Walking Lunge", kind:"weight"},
+    {ex:"Bulgarian Split Squat", kind:"weight"},
+    {ex:"Step-ups", kind:"weight"},
+    {ex:"Hip Abduction", kind:"weight"},
+    {ex:"Clamshells", kind:"weight"},
+    {ex:"Seated Calf Raise", kind:"weight"},
+    {ex:"Hanging Knee Raise", kind:"weight"},
+    {ex:"Lying Leg Raise", kind:"weight"},
+    {ex:"Cable Crunch", kind:"weight"},
+    {ex:"Russian Twist", kind:"weight"},
+    {ex:"Ab Wheel", kind:"weight"},
+    {ex:"Dead Bug", kind:"weight"},
+    {ex:"Mountain Climbers", kind:"weight"},
+    {ex:"Wall Sit", kind:"hold"},
+    {ex:"Treadmill", kind:"cardio"},
+    {ex:"Walk", kind:"cardio"},
+    {ex:"Run", kind:"cardio"},
+    {ex:"Cycling", kind:"cardio"},
+    {ex:"Rowing Machine", kind:"cardio"},
+    {ex:"Elliptical", kind:"cardio"},
+    {ex:"Stair Climber", kind:"cardio"},
+    {ex:"Jump Rope", kind:"cardio"},
+    {ex:"Jumping Jacks", kind:"weight"},
+    {ex:"Burpees", kind:"weight"}
+  ];
+  const PRESET_EX = EX_DB.map(e=>e.ex);
+  const EX_KIND = {}; EX_DB.forEach(e=>{ EX_KIND[e.ex.trim().toLowerCase()] = e.kind; });
+  function kindForName(name){ return EX_KIND[(name||"").trim().toLowerCase()] || "weight"; }
 
-  // Daily habit — every single morning
+  // Every morning
   const DAILY = [
-    {ex:"Push-ups", sets:1, reps:15, kind:"weight", note:"To near failure — track the count, push for 20+ clean"},
-    {ex:"Pull-up Negatives", sets:1, reps:4, kind:"weight", note:"3–5 sec lower, add control/reps over time"}
+    {ex:"Push-ups", sets:1, reps:20, kind:"weight", note:"1 set to failure"},
+    {ex:"Pull-up Negatives", sets:1, reps:5, kind:"weight", note:"1 set to failure, 3–5 sec lower"}
   ];
 
   // Weekly split. kind: "weight" (default), "hold" (sets × seconds). warmup = incline-walk minutes.
   const PLAN = [
     {tag:"Mon", name:"Push", focus:"Chest · Shoulders · Triceps", warmup:{min:10}, lifts:[
       {ex:"Chest Press", sets:3, reps:10}, {ex:"Shoulder Press", sets:3, reps:10},
-      {ex:"Tricep Pushdown", sets:3, reps:12}, {ex:"Incline Push-ups", sets:3, reps:12},
-      {ex:"Plank", sets:3, reps:40, kind:"hold"}],
-      cooldown:["Doorway chest stretch — 30s / side","Overhead triceps stretch — 30s / side"]},
+      {ex:"Tricep Pushdown", sets:3, reps:12}, {ex:"Push-ups", sets:3, reps:10},
+      {ex:"Lateral Raise", sets:3, reps:12}, {ex:"Plank", sets:3, reps:25, kind:"hold"}],
+      cooldown:["Doorway chest stretch","Overhead triceps stretch"]},
 
-    {tag:"Tue", name:"Legs / Hips", focus:"Quads · Glutes · Calves", warmup:{min:10}, lifts:[
-      {ex:"Leg Press", sets:3, reps:12}, {ex:"Glute Bridge", sets:3, reps:15},
-      {ex:"Clamshells", sets:3, reps:15}, {ex:"Calf Raise", sets:3, reps:15}],
-      cooldown:["Hip flexor stretch — 30s / side","Standing quad stretch — 30s / side"]},
+    {tag:"Tue", name:"Pull", focus:"Back · Biceps · Rear delts", warmup:{min:10}, lifts:[
+      {ex:"Lat Pulldown", sets:3, reps:10}, {ex:"Seated Row", sets:3, reps:10},
+      {ex:"Rear Delt Fly", sets:3, reps:12}, {ex:"Bicep Curl", sets:3, reps:10},
+      {ex:"Hammer Curl", sets:3, reps:12}, {ex:"Bird-dog", sets:2, reps:10}],
+      cooldown:["Child's pose","Doorway chest opener"]},
 
     {tag:"Wed", name:"Rest", rest:true},
 
-    {tag:"Thu", name:"Pull / Core", focus:"Back · Biceps · Core", warmup:{min:10}, lifts:[
-      {ex:"Lat Pulldown", sets:3, reps:12}, {ex:"Seated Row", sets:3, reps:12},
-      {ex:"Rear Delt Fly", sets:3, reps:15}, {ex:"Bicep Curl", sets:3, reps:12},
-      {ex:"Bird-dog", sets:3, reps:10}, {ex:"Side Plank", sets:3, reps:25, kind:"hold"}],
-      cooldown:["Child's pose — 45s","Doorway chest opener — 30s / side"]},
+    {tag:"Thu", name:"Shoulders + Arms", focus:"Shoulders · Biceps · Triceps", warmup:{min:10}, lifts:[
+      {ex:"Shoulder Press", sets:3, reps:10}, {ex:"Lateral Raise", sets:3, reps:12},
+      {ex:"Rear Delt Fly", sets:3, reps:12}, {ex:"Bicep Curl", sets:3, reps:10},
+      {ex:"Tricep Pushdown", sets:3, reps:12}, {ex:"Side Plank", sets:2, reps:20, kind:"hold"}],
+      cooldown:["Overhead triceps stretch","Cross-body shoulder stretch"]},
 
-    {tag:"Fri", name:"Legs / Hips", focus:"Glute focus", warmup:{min:10}, lifts:[
-      {ex:"Romanian Deadlift", sets:3, reps:10}, {ex:"Step-ups", sets:3, reps:12},
-      {ex:"Hip Thrust", sets:3, reps:12}, {ex:"Hip Abduction", sets:3, reps:15}],
-      cooldown:["Hamstring stretch — 30s / side","Figure-4 glute stretch — 30s / side"]},
+    {tag:"Fri", name:"Back + Chest", focus:"Back · Chest · Biceps", warmup:{min:10}, lifts:[
+      {ex:"Lat Pulldown", sets:3, reps:10}, {ex:"Seated Row", sets:3, reps:10},
+      {ex:"Push-ups", sets:3, reps:10}, {ex:"Face Pull", sets:3, reps:12},
+      {ex:"Bicep Curl", sets:3, reps:10}, {ex:"Hollow-body Hold", sets:3, reps:20, kind:"hold"}],
+      cooldown:["Cat–cow flow","Doorway chest opener"]},
 
     {tag:"Sat", name:"Rest", rest:true},
 
-    {tag:"Sun", name:"Full Body / Cardio", focus:"Circuit", warmup:{min:15}, lifts:[
-      {ex:"Squat-to-box", sets:3, reps:10}, {ex:"Row", sets:3, reps:12},
-      {ex:"Push-up", sets:3, reps:12}, {ex:"Glute Bridge", sets:3, reps:15},
-      {ex:"Plank Circuit", sets:3, reps:40, kind:"hold"}],
-      cooldown:["Cat–cow flow — 1 min","Hamstring stretch — 30s / side"]}
+    {tag:"Sun", name:"Legs", focus:"Optional", warmup:{min:10}, lifts:[
+      {ex:"Leg Press", sets:3, reps:10}, {ex:"Glute Bridge", sets:3, reps:12},
+      {ex:"Leg Curl", sets:3, reps:10}, {ex:"Calf Raise", sets:3, reps:12},
+      {ex:"Leg Extension", sets:3, reps:10}, {ex:"Plank", sets:3, reps:25, kind:"hold"}],
+      cooldown:["Hamstring stretch","Standing quad stretch"]}
   ];
 
   // ---------- state + storage ----------
@@ -850,8 +966,61 @@
     const n=setsFor(ex,d).length+1;
     badge.innerHTML=`${n}<span>${n===1?"first set today":(n-1)+" already logged"}</span>`;
   }
-  $("#fExercise").addEventListener("input",refreshSetNo);
-  $("#fDate").addEventListener("change",refreshSetNo);
+
+  // Show how the last session of this exercise went, so you know where to start.
+  function renderLastTime(){
+    const box=$("#lastTime");
+    const ex=$("#fExercise").value.trim();
+    if(!ex){ box.style.display="none"; return; }
+    const k=ex.trim().toLowerCase();
+    const d=$("#fDate").value||today();
+    const mine=state.entries.filter(e=>e.exercise.trim().toLowerCase()===k);
+    // most recent date strictly before the one being logged (fall back to any earlier)
+    const dates=Array.from(new Set(mine.map(e=>e.date))).sort((a,b)=>b.localeCompare(a));
+    const prevDate=dates.find(x=>x<d) || dates.find(x=>x!==d);
+    if(!prevDate){
+      box.className="first"; box.style.display="flex"; box.style.flexDirection="column";
+      box.innerHTML=`<div class="lt-h"><b>First time</b><span>no history for ${escapeHTML(ex)}</span></div>
+        <div class="lt-sets"><span style="color:var(--ash);font-size:13px">Nothing logged before — set your baseline.</span></div>`;
+      return;
+    }
+    const sets=mine.filter(e=>e.date===prevDate);
+    const kind=sets[0].kind||"weight";
+    const chips=sets.map((e,i)=>{
+      let v;
+      if(kind==="cardio") v=`${e.minutes} min`;
+      else if(kind==="hold") v=`<b>${e.reps}</b> sec`;
+      else v = e.weight>0 ? `<b>${e.reps}</b>×${fmt(toDisplay(e.weight,e.unit))}${unit()}` : `<b>${e.reps}</b> BW`;
+      return `<span class="lt-set"><i>${i+1}</i>${v}</span>`;
+    }).join("");
+    box.className="";
+    box.style.display="flex"; box.style.flexDirection="column";
+    box.innerHTML=`<div class="lt-h"><b>Last time</b><span>${prettyDate(prevDate)} · ${sets.length} set${sets.length>1?"s":""}</span></div>
+      <div class="lt-sets">${chips}</div>`;
+  }
+
+  $("#fExercise").addEventListener("input",()=>{
+    // auto-switch the log mode to the exercise's natural type (only when not editing)
+    if(!editingId){
+      const name=$("#fExercise").value.trim();
+      if(name && EX_KIND[name.toLowerCase()] && EX_KIND[name.toLowerCase()]!==logKind){
+        setLogKind(EX_KIND[name.toLowerCase()]);
+      }
+    }
+    refreshSetNo();
+    renderLastTime();
+  });
+  $("#fDate").addEventListener("change",()=>{ refreshSetNo(); renderLastTime(); });
+
+  // mode selector
+  $$("#modeSeg button").forEach(b=>b.addEventListener("click",()=>{
+    if(editingId) return;              // don't change type mid-edit
+    setLogKind(b.dataset.mode);
+    renderLastTime();
+  }));
+  function syncModeSeg(){
+    $$("#modeSeg button").forEach(b=>b.classList.toggle("on", b.dataset.mode===logKind));
+  }
 
   function setLogKind(k){
     logKind=k;
@@ -859,6 +1028,7 @@
     $("#repsLabel").textContent = k==="hold" ? "Hold (seconds)" : "Reps";
     $("#logTitle").textContent = KIND_TITLE[k]||"Log a set";
     $("#saveBtn").textContent = editingId ? "Save changes" : (k==="cardio"?"Log session":k==="hold"?"Log hold":"Log set");
+    syncModeSeg();
   }
   function resetForm(keepExercise){
     const ex = keepExercise ? $("#fExercise").value : "";
@@ -874,6 +1044,7 @@
     $("#editFlag").classList.remove("on");
     setLogKind(keepExercise?logKind:"weight");
     refreshSetNo();
+    renderLastTime();
   }
   form.addEventListener("submit",e=>{
     e.preventDefault();
@@ -931,6 +1102,7 @@
     $("#editFlag").classList.add("on");
     go("log");
     refreshSetNo();
+    renderLastTime();
   }
   function deleteEntry(id){
     state.entries=state.entries.filter(x=>x.id!==id);
@@ -1661,6 +1833,7 @@
     $("#fDate").value=today();
     go("log");
     refreshSetNo();
+    renderLastTime();
     const done=setsFor(l.ex,today()).length;
     const left=Math.max(0,l.sets-done);
     if(l.kind==="hold"){
@@ -1678,6 +1851,8 @@
     $("#fMinutes").value=min;
     $("#fDate").value=today();
     go("log");
+    refreshSetNo();
+    renderLastTime();
     $("#fMinutes").focus();
     toast("Loaded your warm-up walk.");
   }
