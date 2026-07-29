@@ -707,7 +707,7 @@
 <script>
 "use strict";
 (function(){
-  const APP_VERSION = "v2.3 · log modes + last-time";
+  const APP_VERSION = "v2.4 · Firebase sync";
   const KEY = "ironlog.v1";
   const KG_PER_LB = 0.45359237;
   const PLATE_COLOR = {"45":"#2F6BFF","35":"#F2B01E","25":"#2BBE6A","10":"#E23A3A","5":"#EEF1F5","2.5":"#8B5CF6",
@@ -2027,14 +2027,11 @@
     renderAll();
     refreshSetNo();
     const vs=document.getElementById("verStamp"); if(vs) vs.textContent=APP_VERSION;
-    const badge = document.getElementById("syncBadge");
-    if(badge){
-      badge.textContent = HAS_CLOUD ? "● Synced" : "● On this device";
-      badge.title = HAS_CLOUD
-        ? "Saved to your Claude account — open this on any device signed into the same account."
-        : "Saved in this browser only. Open inside Claude to sync across devices, or use Export for a backup.";
-      badge.style.color = HAS_CLOUD ? "var(--green)" : "var(--ash-dim)";
-    }
+
+    // sync buttons + initial sync status
+    const sin=document.getElementById("signInBtn"); if(sin) sin.addEventListener("click",fbSignIn);
+    const sout=document.getElementById("signOutBtn"); if(sout) sout.addEventListener("click",fbSignOut);
+    updateSyncUI();
   })();
 })();
 </script>
